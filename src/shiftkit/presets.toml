@@ -1,0 +1,38 @@
+# Presets for shiftkit. Each table is one preset; `steps` run in order.
+#
+# The xray-* values come from the committed code of the TB_Domain_Shift study
+# (commit e35b552, src/data/domain_simulation.py), where the three domains are
+# called D1 (clean), D2 (moderate) and D3 (heavy).
+#
+# The study's paper prints different values from its code. These presets follow
+# the code. For the record, the paper states:
+#   moderate: Gaussian noise 0.08, JPEG quality 50, occlusion of 2-5 % of the area
+#   heavy:    Gaussian noise 0.15, JPEG quality 30, occlusion of 5-10 % of the area
+# The code uses noise 0.015 (moderate) and 0.04 (heavy), JPEG quality 50 for heavy
+# only, and no occlusion at all.
+
+# D1: a light contrast enhancement, no degradation.
+[xray-clean]
+steps = [
+    ["clahe", { clip_limit = 1.5, tile_grid = [8, 8] }],
+]
+
+# D2: basic but working equipment.
+[xray-moderate]
+steps = [
+    ["gaussian_blur", { sigma = 0.7, kernel_size = 3 }],
+    ["contrast", { factor = 0.6 }],
+    ["brightness", { factor = 0.85 }],
+    ["gaussian_noise", { std = 0.015 }],
+]
+
+# D3: a proxy for low-resource conditions.
+[xray-heavy]
+steps = [
+    ["gaussian_blur", { sigma = 1.5, kernel_size = 7 }],
+    ["contrast", { factor = 0.3 }],
+    ["jpeg", { quality = 50 }],
+    ["brightness", { factor = 0.75 }],
+    ["gaussian_noise", { std = 0.04 }],
+    ["poisson_noise", { peak = 255 }],
+]
